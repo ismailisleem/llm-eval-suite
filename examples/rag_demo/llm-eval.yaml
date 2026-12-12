@@ -1,0 +1,9 @@
+providers:
+  product: { type: python_callable, target: "product:answer" }
+  ollama: { type: ollama, base_url: http://localhost:11434 }
+models:
+  rag-product: { provider: product, model: rag-product }
+  judge: { provider: ollama, model: "qwen2.5-coder:14b", params: { temperature: 0 } }
+defaults: { target: rag-product, judge: judge }
+storage: { type: sqlite, path: ./.les/results.db }
+runner: { concurrency: 1, timeout_s: 300, retries: 0 }

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Runs</h1>
+<form method="get" action="/">
+  <label>Suite
+    <select name="suite" onchange="this.form.submit()">
+      <option value="">All suites</option>
+      {% for s in suites %}<option value="{{ s }}" {% if s == selected %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+</form>
+{% if trend|length > 1 %}
+<div class="card">
+  <strong>Pass rate trend: {{ trend_suite }}</strong>
+  <svg id="trend" viewBox="0 0 600 120" width="100%" height="140" role="img" aria-label="Pass rate trend"></svg>
+</div>
+<script>
+  const pts = {{ trend|tojson }};
+  const svg = document.getElementById("trend");
+  const x = i => 20 + i * (560 / (pts.length - 1));
+  const y = v => 105 - v;
+  const line = pts.map((p, i) => x(i) + "," + y(p.rate)).join(" ");
+  svg.innerHTML = '<polyline fill="none" stroke="#0969da" stroke-width="2" points="' + line + '"/>' +
+    pts.map((p, i) => '<circle cx="' + x(i) + '" cy="' + y(p.rate) + '" r="4" fill="#0969da"><title>' +
+      p.id + ": " + p.rate + '%</title></circle>').join("");
+</script>
+{% endif %}
+{% if runs %}
+<table>
+  <tr><th>Run</th><th>Suite</th><th>Target</th><th>Status</th><th>Pass rate</th><th>Cases</th><th>Started</th></tr>
+  {% for r in runs %}
+  <tr>
+    <td><a href="/runs/{{ r.id }}">{{ r.id }}</a></td>
+    <td>{{ r.suite_name }}</td><td>{{ r.target }}</td>
+    <td><span class="badge">{{ r.status.value }}</span></td>
+    <td class="{{ 'pass' if r.pass_rate() == 1 else 'fail' if r.pass_rate() < 0.5 else '' }}">{{ r.pass_rate()|pct }}</td>
+    <td>{{ r.case_results|length }}</td>
+    <td class="muted">{{ r.started_at.strftime("%Y-%m-%d %H:%M") if r.started_at else "" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">No runs yet. Run a suite with <code>les run suite.yaml</code> and refresh this page.</p>
+{% endif %}
+{% endblock %}

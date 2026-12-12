@@ -1,0 +1,20 @@
+name: extraction
+description: Structured extraction - the model must return valid JSON that matches a schema and contains the right values.
+cases:
+  - id: invoice-1
+    input: 'Extract vendor and total as JSON from: "Invoice from ACME Corp, total due 120.50 EUR."'
+    expected: "ACME Corp"
+  - id: invoice-2
+    input: 'Extract vendor and total as JSON from: "Globex Ltd billed you 99 EUR."'
+    expected: "Globex Ltd"
+evaluators:
+  - type: json_schema
+    config:
+      schema:
+        type: object
+        required: [vendor, total]
+        properties:
+          vendor: { type: string }
+          total: { type: number }
+  - type: contains
+    name: has_expected_value

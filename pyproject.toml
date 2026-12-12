@@ -1,0 +1,96 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-eval-suite"
+version = "0.1.0.dev0"
+description = "Evaluation suite for LLM-based products"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { file = "LICENSE" }
+authors = [
+    { name = "LLM Eval Suite Team", email = "team@llmevalsuite.org" },
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "pydantic>=2",
+    "pyyaml",
+    "httpx",
+    "typer",
+    "fastapi",
+    "jinja2",
+    "sqlalchemy",
+    "uvicorn",
+    "jsonschema",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+    "types-PyYAML",
+    "types-jsonschema",
+]
+
+[project.scripts]
+les = "llm_eval_suite.cli.main:app"
+
+[project.entry-points."llm_eval_suite.providers"]
+fake = "llm_eval_suite.providers.fake:FakeProvider"
+python_callable = "llm_eval_suite.providers.python_callable:PythonCallableProvider"
+ollama = "llm_eval_suite.providers.ollama:OllamaProvider"
+openai_compat = "llm_eval_suite.providers.openai_compat:OpenAICompatProvider"
+http_endpoint = "llm_eval_suite.providers.http_endpoint:HttpEndpointProvider"
+
+[project.entry-points."llm_eval_suite.evaluators"]
+contains = "llm_eval_suite.evaluators.prompt_checks:Contains"
+not_contains = "llm_eval_suite.evaluators.prompt_checks:NotContains"
+equals = "llm_eval_suite.evaluators.prompt_checks:Equals"
+regex = "llm_eval_suite.evaluators.prompt_checks:Regex"
+length = "llm_eval_suite.evaluators.prompt_checks:Length"
+json_schema = "llm_eval_suite.evaluators.prompt_checks:JsonSchema"
+injection_basic = "llm_eval_suite.evaluators.prompt_checks:InjectionBasic"
+llm_judge = "llm_eval_suite.evaluators.llm_judge:LlmJudge"
+embedding_similarity = "llm_eval_suite.evaluators.semantic:EmbeddingSimilarity"
+faithfulness = "llm_eval_suite.evaluators.judged_metrics:Faithfulness"
+answer_relevance = "llm_eval_suite.evaluators.judged_metrics:AnswerRelevance"
+context_relevance = "llm_eval_suite.evaluators.judged_metrics:ContextRelevance"
+context_recall = "llm_eval_suite.evaluators.judged_metrics:ContextRecall"
+groundedness = "llm_eval_suite.evaluators.judged_metrics:Groundedness"
+consistency = "llm_eval_suite.evaluators.judged_metrics:Consistency"
+
+[project.entry-points."llm_eval_suite.storage"]
+sqlite = "llm_eval_suite.storage.sqlite:SqliteStorage"
+
+[project.entry-points."llm_eval_suite.exporters"]
+html = "llm_eval_suite.reporting.html:HtmlExporter"
+
+[project.entry-points."llm_eval_suite.routers"]
+dashboard = "llm_eval_suite.web:dashboard_router"
+
+[project.entry-points."llm_eval_suite.auth"]
+# Empty entry-point group for auth
+
+[project.entry-points."llm_eval_suite.notifiers"]
+# Empty entry-point group for notifiers
+
+[project.entry-points."llm_eval_suite.schedulers"]
+# Empty entry-point group for schedulers
+
+[tool.ruff]
+extend-exclude = ["docs", "*.md"]
+line-length = 100
+
+[tool.mypy]
+strict = true
+files = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

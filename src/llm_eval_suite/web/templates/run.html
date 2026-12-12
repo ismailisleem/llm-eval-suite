@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Run {{ run.id }}{% endblock %}
+{% block content %}
+<h1>Run {{ run.id }}</h1>
+<p>
+  Suite <strong>{{ run.suite_name }}</strong> · target <strong>{{ run.target }}</strong> ·
+  <span class="badge">{{ run.status.value }}</span> · pass rate <strong>{{ run.pass_rate()|pct }}</strong> ·
+  {{ run.case_results|length }} cases
+</p>
+<p>
+  {% if show == "all" %}<a href="/runs/{{ run.id }}">Show failing cases only</a>
+  {% else %}<a href="/runs/{{ run.id }}?show=all">Show all cases</a>{% endif %}
+  · <a href="/compare?current={{ run.id }}">Compare with another run</a>
+</p>
+{% for c in cases %}
+<div class="card">
+  <strong>{{ c.case_id }}</strong>
+  <span class="{{ 'pass' if c.passed else 'fail' }}">{{ "pass" if c.passed else "FAIL" }}</span>
+  {% if c.output.error %}<pre class="fail">Error: {{ c.output.error }}</pre>
+  {% else %}<pre>{{ c.output.text }}</pre>{% endif %}
+  <table>
+    {% for r in c.results %}
+    <tr>
+      <td>{{ r.evaluator }}</td>
+      <td class="{{ 'pass' if r.passed else 'fail' }}">{{ "pass" if r.passed else "fail" }}</td>
+      <td>{{ r.score|pct }}</td><td class="muted">{{ r.reason }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<p class="pass">{% if show == "all" %}No cases.{% else %}All cases passed.{% endif %}</p>
+{% endfor %}
+{% endblock %}

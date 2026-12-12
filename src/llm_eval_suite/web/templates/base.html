@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}LLM Eval Suite{% endblock %}</title>
+<style>
+  :root { --ok:#1a7f37; --bad:#cf222e; --mut:#57606a; --line:#d0d7de; --bg:#f6f8fa; }
+  body { font:15px/1.5 system-ui,sans-serif; margin:0; color:#1f2328; }
+  header { background:#1f2328; padding:12px 24px; }
+  header a { color:#fff; text-decoration:none; margin-right:20px; font-weight:600; }
+  main { max-width:1000px; margin:24px auto; padding:0 24px; }
+  table { border-collapse:collapse; width:100%; }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:var(--bg); }
+  .pass { color:var(--ok); font-weight:600; } .fail { color:var(--bad); font-weight:600; }
+  .muted { color:var(--mut); } .card { border:1px solid var(--line); border-radius:6px; padding:12px 16px; margin:12px 0; }
+  .badge { padding:2px 8px; border-radius:10px; font-size:13px; background:var(--bg); }
+  pre { background:var(--bg); padding:8px; border-radius:4px; white-space:pre-wrap; margin:4px 0; }
+  select,input,button { font:inherit; padding:4px 8px; }
+</style>
+</head>
+<body>
+<header><a href="/">Runs</a><a href="/compare">Compare</a></header>
+<main>{% block content %}{% endblock %}</main>
+<footer style="text-align:center" class="muted"><p>LLM Eval Suite</p></footer>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Compare runs</h1>
+<form method="get" action="/compare">
+  <label>Baseline
+    <select name="baseline">{% for r in runs %}<option value="{{ r.id }}" {% if r.id == baseline %}selected{% endif %}>{{ r.id }} ({{ r.suite_name }}, {{ r.pass_rate()|pct }})</option>{% endfor %}</select>
+  </label>
+  <label>Current
+    <select name="current">{% for r in runs %}<option value="{{ r.id }}" {% if r.id == current %}selected{% endif %}>{{ r.id }} ({{ r.suite_name }}, {{ r.pass_rate()|pct }})</option>{% endfor %}</select>
+  </label>
+  <label>Tolerance <input name="tolerance" type="number" step="0.01" min="0" max="1" value="{{ tolerance }}" style="width:5em"></label>
+  <button type="submit">Compare</button>
+</form>
+{% if result %}
+<div class="card">
+  <h2 class="{{ 'pass' if result.passed else 'fail' }}">{{ "No regression" if result.passed else "REGRESSION" }}</h2>
+  <p>Pass rate {{ result.pass_rate_baseline|pct }} → {{ result.pass_rate_current|pct }}</p>
+  <table>
+    <tr><th>Evaluator</th><th>Baseline</th><th>Current</th><th></th></tr>
+    {% for e in result.evaluators %}
+    <tr><td>{{ e.evaluator }}</td><td>{{ e.baseline|pct }}</td><td>{{ e.current|pct }}</td>
+        <td class="{{ 'fail' if e.regressed else '' }}">{{ "regressed" if e.regressed else "" }}</td></tr>
+    {% endfor %}
+  </table>
+  {% set changed = result.cases.items()|rejectattr(1, "equalto", "unchanged")|list %}
+  {% if changed %}
+  <h3>Changed cases</h3>
+  <ul>{% for case_id, change in changed %}<li><a href="/runs/{{ result.current_id }}?show=all">{{ case_id }}</a>: <span class="{{ 'fail' if change.value == 'regressed' else '' }}">{{ change.value }}</span></li>{% endfor %}</ul>
+  {% endif %}
+</div>
+{% elif not runs %}
+<p class="muted">No runs to compare yet.</p>
+{% endif %}
+{% endblock %}

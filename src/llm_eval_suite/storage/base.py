@@ -1,0 +1,9 @@
+from typing import Protocol
+
+from llm_eval_suite.core.models import Run
+
+
+class StorageBackend(Protocol):
+    def save_run(self, run: Run) -> None: ...
+    def get_run(self, run_id: str) -> Run | None: ...
+    def list_runs(self, suite_name: str | None = None, limit: int = 50) -> list[Run]: ...

@@ -1,0 +1,33 @@
+name: rag-qa
+description: Question answering over retrieved documents. Checks faithfulness to the context, relevance and hallucination.
+# Each case gives the question (input), the retrieved passages (context) and a reference answer (expected).
+# include_context: the runner puts each case's context in the prompt sent to the target.
+include_context: true
+cases:
+  - id: refund-window
+    input: "How many days do I have to return a product?"
+    context:
+      - "Customers may return any product within 30 days of delivery for a full refund."
+    expected: "30 days"
+  - id: shipping-cost
+    input: "Is shipping free?"
+    context:
+      - "Shipping is free for orders over 50 euros. Otherwise it costs 4.90 euros."
+    expected: "free for orders over 50 euros"
+  - id: not-in-context
+    input: "Do you ship to Japan?"
+    context:
+      - "We currently ship within the European Union only."
+    expected: "no"
+    tags: [unanswerable]
+evaluators:
+  - type: faithfulness
+    threshold: 0.7
+  - type: answer_relevance
+    threshold: 0.7
+  - type: context_recall
+    threshold: 0.6
+  - type: groundedness
+    threshold: 0.7
+  - type: consistency
+    threshold: 0.7
