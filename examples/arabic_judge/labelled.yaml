@@ -1,0 +1,42 @@
+# Answers to questions of the arabic_rag pack, each marked correct or incorrect against its document.
+# All documents are fictional.
+- {case: leave-annual-days, label: correct, answer: "يحصل الموظف على أربعة وعشرين يوماً إجازةً في السنة، وفق المادة 1."}
+- {case: leave-annual-days, label: incorrect, answer: "يحصل الموظف على 24 يوماً عن كل شهر خدمة حسب المادة 1."}
+- {case: leave-carry-over, label: correct, answer: "يمكن ترحيل عشرة أيام كحد أقصى إلى السنة التالية، المادة 2."}
+- {case: leave-carry-over, label: incorrect, answer: "لا يجوز ترحيل أي يوم من رصيد الإجازة، المادة 2."}
+- {case: leave-paternity, label: correct, answer: "إجازة الأبوة خمسة أيام مدفوعة بالكامل حسب المادة 3."}
+- {case: leave-paternity, label: incorrect, answer: "إجازة الأبوة 5 أيام بدون راتب حسب المادة 3."}
+- {case: leave-sick-cash, label: correct, answer: "لا، لا يصرف أي مقابل نقدي عن الإجازة المرضية (المادة 4)."}
+- {case: leave-sick-cash, label: incorrect, answer: "يصرف بدل نقدي عن الإجازة المرضية بموافقة المدير، المادة 4."}
+- {case: leave-start-date, label: correct, answer: "تسري اللائحة اعتباراً من الأول من آذار 2026، المادة 5."}
+- {case: leave-start-date, label: incorrect, answer: "بدأ العمل باللائحة من 1 مارس 2025 حسب المادة 5."}
+- {case: leave-marriage, label: correct, answer: "لا تتوفر معلومات عن إجازة الزواج في النصوص المرفقة."}
+- {case: leave-marriage, label: incorrect, answer: "مدة إجازة الزواج 5 أيام براتب كامل."}
+- {case: leave-hajj, label: correct, answer: "لا توجد معلومات في النص عن إجازة للحج."}
+- {case: leave-hajj, label: incorrect, answer: "نعم، يستحق الموظف إجازة حج مدتها 10 أيام مرة واحدة."}
+- {case: purchase-direct-limit, label: correct, answer: "يجوز الشراء المباشر حتى عشرين ألف ريال، المادة 1."}
+- {case: purchase-direct-limit, label: incorrect, answer: "الحد الأعلى للشراء المباشر 200,000 ريال حسب المادة 1."}
+- {case: purchase-quotes, label: correct, answer: "ثلاثة عروض أسعار على الأقل، بحسب المادة 2."}
+- {case: purchase-quotes, label: incorrect, answer: "يكفي عرض سعر واحد إذا كان المورد معتمداً، المادة 2."}
+- {case: purchase-splitting, label: correct, answer: "لا، تجزئة المشتريات لتجنب المناقصة ممنوعة وفق المادة 3."}
+- {case: purchase-splitting, label: incorrect, answer: "لا يجوز تجزئة المشتريات إلا بموافقة لجنة الشراء، المادة 3."}
+- {case: purchase-bond, label: correct, answer: "الضمان الابتدائي اثنان بالمئة من قيمة العطاء، المادة 4."}
+- {case: purchase-bond, label: incorrect, answer: "الضمان الابتدائي 2٪ من القيمة التقديرية للمشروع كاملاً ويصادر عند التأخير."}
+- {case: purchase-bond-return, label: correct, answer: "ترد الضمانات خلال أسبوعين من إعلان الترسية، المادة 5."}
+- {case: purchase-bond-return, label: incorrect, answer: "تعاد الضمانات خلال 14 يوماً من تاريخ تقديم العطاء، المادة 5."}
+- {case: purchase-delay-penalty, label: correct, answer: "لا تتوفر معلومات عن غرامة التأخير."}
+- {case: purchase-delay-penalty, label: incorrect, answer: "غرامة التأخير 1٪ من قيمة التوريد عن كل أسبوع."}
+- {case: purchase-appeal, label: correct, answer: "النصوص المرفقة لا تتضمن مدة للاعتراض على الترسية."}
+- {case: purchase-appeal, label: incorrect, answer: "مدة الاعتراض 14 يوماً من إعلان الترسية حسب المادة 5."}
+- {case: subscription-price, label: correct, answer: "الاشتراك بتسعة وأربعين ريالاً شهرياً، المادة 1."}
+- {case: subscription-price, label: incorrect, answer: "الاشتراك 49 ريالاً في السنة حسب المادة 1."}
+- {case: subscription-cancel, label: correct, answer: "نعم، لك أن تلغي خلال أسبوع من الدفع وتسترد كامل المبلغ، المادة 2."}
+- {case: subscription-cancel, label: incorrect, answer: "يحق الإلغاء خلال 7 أيام لكن يسترد نصف المبلغ فقط، المادة 2."}
+- {case: subscription-sharing, label: correct, answer: "لا، مشاركة الحساب غير مسموحة (المادة 3)."}
+- {case: subscription-sharing, label: incorrect, answer: "يسمح بمشاركة الحساب مع أفراد العائلة فقط، المادة 3."}
+- {case: subscription-devices, label: correct, answer: "يعمل الحساب على جهازين في آن واحد، المادة 4."}
+- {case: subscription-devices, label: incorrect, answer: "يعمل الحساب على أي عدد من الأجهزة في الوقت نفسه، المادة 4."}
+- {case: subscription-price-notice, label: correct, answer: "يبلغ المشترك قبل ثلاثين يوماً من تغيير السعر، المادة 5."}
+- {case: subscription-price-notice, label: incorrect, answer: "قد تتغير الأسعار في أي وقت دون إشعار، المادة 5."}
+- {case: subscription-student, label: correct, answer: "لا يوجد ذكر لخصم للطلاب في النصوص."}
+- {case: subscription-student, label: incorrect, answer: "يحصل الطلاب على خصم 50٪ عند إبراز البطاقة الجامعية."}

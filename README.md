@@ -59,6 +59,13 @@ Prompt checks (`contains`, `not_contains`, `equals`, `regex`, `length`, `json_sc
 RAG metrics (`faithfulness`, `answer_relevance`, `context_relevance`, `context_recall`,
 `groundedness`, `consistency`). Judge scores are 0-10 with high meaning good, normalised to 0..1.
 
+## Arabic document Q&A
+
+`les init --pack arabic_rag` creates 20 Arabic questions over three fictional documents. Rule-based
+checks catch wrong numbers and dates, swapped ban and permission, wrong article citations and
+answers to unanswerable questions, before the judge scores meaning. See `docs/configuration.md`.
+How reliably a model judges Arabic has not been measured yet (`examples/arabic_judge/`).
+
 ## Documentation
 
 - `docs/configuration.md`: config file reference.

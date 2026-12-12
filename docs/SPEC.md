@@ -10,8 +10,7 @@ semantic similarity, prompt checks, and LLM-as-a-judge scoring.
 - Usable by engineers (CLI/library) and by product owners (web dashboard, shareable reports).
 
 ## Non-goals (v0.1)
-Auth/teams, hosted SaaS, production traffic monitoring, human annotation, Arabic pack
-(planned right after v0.1), agent evals (post v0.1).
+Auth/teams, hosted SaaS, production traffic monitoring, human annotation, agent evals (post v0.1).
 
 ## License and attribution
 Apache-2.0 with a NOTICE file: anyone may use it, and redistributions/derivatives must keep the
@@ -38,6 +37,12 @@ plain internal use under an open-source license; this is the standard, enforceab
 - **RAG:** `faithfulness`, `answer_relevance`, `context_relevance`, `context_recall`.
 - **Hallucination:** `groundedness` (claims vs. context/reference), `consistency`.
 - **Regression:** compare run vs. baseline run; fail if score drops beyond configured tolerance.
+
+## Arabic document Q&A (v0.2)
+Pack `arabic_rag` (fictional documents) with deterministic checks that need no model:
+`arabic_grounding`, `arabic_required_values`, `arabic_polarity`, `arabic_citation`,
+`arabic_refusal`, followed by `groundedness` and `consistency`. A check that cannot decide fails
+with status `unsure`, and reports count those cases separately.
 
 ## Configuration (first-class requirement)
 Layered, later overrides earlier:
