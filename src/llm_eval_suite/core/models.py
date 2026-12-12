@@ -57,6 +57,7 @@ class Suite(BaseModel):
     evaluators: list[EvaluatorSpec]
     target: str | None = None
     include_context: bool = False
+    context_instruction: str = "Answer the question using only the context passages below."
     metadata: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("cases", mode="after")
@@ -166,3 +167,13 @@ class Run(BaseModel):
                     total_score += eval_result.score
                     evaluator_count += 1
         return total_score / evaluator_count if evaluator_count > 0 else 0.0
+
+    def unsure_count(self) -> int:
+        """Count case results with at least one eval result having details.get('status') == 'unsure'."""
+        count = 0
+        for case_result in self.case_results:
+            for eval_result in case_result.results:
+                if eval_result.details.get("status") == "unsure":
+                    count += 1
+                    break
+        return count
