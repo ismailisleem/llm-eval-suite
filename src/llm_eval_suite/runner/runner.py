@@ -150,11 +150,7 @@ def build_prompt(suite: Suite, case: Case) -> str:
     if not suite.include_context or not case.context:
         return case.input
     passages = "\n\n".join(f"[{i}] {text}" for i, text in enumerate(case.context, start=1))
-    return (
-        "Answer the question using only the context passages below.\n\n"
-        f"Context:\n{passages}\n\n"
-        f"Question: {case.input}"
-    )
+    return f"{suite.context_instruction}\n\nContext:\n{passages}\n\nQuestion: {case.input}"
 
 
 def _run_case(
@@ -169,9 +165,22 @@ def _run_case(
     results: list[EvalResult] = []
     if output.error is None:
         results = [
-            _evaluate(binding, case, output, ctx, opts.timeout_s * 2) for binding in evaluators
+            _evaluate(binding, case, output, ctx, opts.timeout_s * 2)
+            for binding in evaluators
+            if _applies(binding.evaluator, case)
         ]
     return CaseResult(case_id=case.id, output=output, results=results)
+
+
+def _applies(evaluator: Evaluator, case: Case) -> bool:
+    """False only when the evaluator says it has nothing to check for ``case``."""
+    check = getattr(evaluator, "applies", None)
+    if check is None:
+        return True
+    try:
+        return bool(check(case))
+    except Exception:  # noqa: BLE001 - evaluate() then reports the problem
+        return True
 
 
 def _generate_with_retries(

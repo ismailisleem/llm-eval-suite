@@ -6,6 +6,7 @@
   Suite <strong>{{ run.suite_name }}</strong> · target <strong>{{ run.target }}</strong> ·
   <span class="badge">{{ run.status.value }}</span> · pass rate <strong>{{ run.pass_rate()|pct }}</strong> ·
   {{ run.case_results|length }} cases
+  {% if run.unsure_count() > 0 %}· {{ run.unsure_count() }} case(s) with an unsure check (counted as failed).{% endif %}
 </p>
 <p>
   {% if show == "all" %}<a href="/runs/{{ run.id }}">Show failing cases only</a>

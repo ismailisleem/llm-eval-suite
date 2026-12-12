@@ -26,7 +26,8 @@ footer{margin-top:32px;text-align:center}
 <p class="muted">Run {{ run.id }} · target {{ run.target }} · status {{ run.status.value }}
 {% if run.started_at %} · {{ run.started_at.strftime("%Y-%m-%d %H:%M") }}{% endif %}</p>
 <h2 class="{{ 'pass' if passed == total else 'fail' }}">
-{{ rate }} pass rate ({{ passed }} of {{ total }} cases)</h2>
+{{ rate }} pass rate ({{ passed }} of {{ total }} cases)
+{% if run.unsure_count() > 0 %}<p>{{ run.unsure_count() }} case(s) with an unsure check (counted as failed).</p>{% endif %}</h2>
 <h3>Evaluators</h3>
 <table><tr><th>Evaluator</th><th>Mean score</th><th>Passed</th></tr>
 {% for e in evaluators %}<tr><td>{{ e.name }}</td><td>{{ e.mean }}</td><td>{{ e.passed }}/{{ e.total }}</td></tr>

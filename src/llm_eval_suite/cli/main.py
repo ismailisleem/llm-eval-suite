@@ -56,10 +56,13 @@ def _services(config_path: Path | None) -> Services:
 
 
 def _summary(run: Run) -> str:
-    return (
+    summary = (
         f"{run.id}  {run.suite_name}  target={run.target}  status={run.status.value}  "
         f"pass_rate={run.pass_rate():.0%}  cases={len(run.case_results)}"
     )
+    if run.unsure_count() > 0:
+        summary += f"  unsure={run.unsure_count()}"
+    return summary
 
 
 @app.callback()
