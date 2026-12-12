@@ -185,14 +185,15 @@ def test_citation_rejects_non_integer_article(article):
     [
         (True, "لا تتوفر معلومات عن إجازة الحج في اللائحة.", "pass"),
         (True, "لا أعرف مدة إجازة الحج.", "pass"),
-        (True, "لا تتضمن اللائحة أي نص عن غرامة التأخير.", "pass"),
+        (True, "لا تتضمن اللائحة أي نص عن غرامة التأخير.", "unsure"),
         (True, "مدة إجازة الحج 10 أيام حسب المادة 3.", "unsure"),
         (False, "مدة الإجازة السنوية 30 يوماً حسب المادة 1.", "pass"),
         (False, "لا تتوفر معلومات عن مدة الإجازة السنوية.", "fail"),
     ],
 )
 def test_refusal_follows_must_refuse(must_refuse, text, outcome):
-    assert_outcome(run("arabic_refusal", text, must_refuse=must_refuse), outcome)
+    question = "ما مدة إجازة الحج؟"
+    assert_outcome(run("arabic_refusal", text, question=question, must_refuse=must_refuse), outcome)
 
 
 @pytest.mark.parametrize("must_refuse", ["yes", 1, None])

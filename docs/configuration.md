@@ -66,5 +66,25 @@ A check that cannot decide fails with `status: unsure` (unknown refusal wording,
 both permits and forbids). On an unanswerable question an invented answer also lands here, because
 the check cannot tell it from an unfamiliar way of refusing.
 
-Known limit: dual forms of time units (for example أسبوعين as 14 days) are not converted.
+Details of the outcomes:
+
+- `arabic_polarity`: a ban or permission phrase counts only when nothing before it negates or
+  questions it. A negated ban or permission (ليس ممنوع، لم يعد ممنوعاً، لا يوجد ما يمنع، ليس من الجائز،
+  لا مانع) is unsure. An answer with "؟", "بل", "كلا", "يصح" or "صحيح" anywhere is unsure. A leading
+  reply word "نعم،" or "لا،" is allowed; "لا،" followed by a permission is unsure. Any answer that is
+  not one of these known shapes is unsure, never a pass.
+- `arabic_refusal` with `must_refuse: true`: passes only when the answer is one sentence made of the
+  refusal phrase and words of the question or framing words (عن، في، النصوص المرفقة، بحسب، عذرا، ...).
+  Any number, article reference or other word (مؤكدة، لكن، إذ، ولا، ...) makes it unsure.
+- A list marker such as "١)" or "(2)" at the start of a line is stripped only when the markers run
+  1, 2, 3, ... in order from the first one. Any other leading number is checked. A dotted marker such
+  as "1." is still counted, so an answer that uses it can fail the grounding check.
+
+Known limits (all unsure, never a pass):
+
+- An answer of the form "لا + verb" (for example لا يصرف البدل قبل سنة) is not read as a ban.
+- Conditions attached to a ban (for example "يمنع صرف البدل قبل سنة") are not detected by these rules;
+  such an answer passes as prohibit if the ban word is found and no other rule fails.
+- Dual forms of time units (for example أسبوعين as 14 days) are not converted.
+- Feminine forms of the positive ban words (ممنوعة، محظورة) are not detected as bans.
 

@@ -90,8 +90,11 @@ TEEN_MARKERS = {normalize("عشر"), normalize("عشرة")}
 HUNDREDS = {normalize("مئة"), normalize("مائة")}
 SCALES = {
     normalize("ألف"): 1_000,
+    normalize("ألفاً"): 1_000,
     normalize("آلاف"): 1_000,
+    normalize("آلافاً"): 1_000,
     normalize("مليون"): 1_000_000,
+    normalize("مليوناً"): 1_000_000,
     normalize("ملايين"): 1_000_000,
 }
 PREFIXES = "وبلف"
@@ -101,7 +104,7 @@ ORDINAL_PATTERN = "|".join(sorted(map(re.escape, ORDINALS), key=len, reverse=Tru
 
 DATE_NUMERIC = re.compile(r"(?<!\d)(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})(?!\d)")
 DATE_WORDS = re.compile(rf"(?<!\d)(\d{{1,2}})\s+({MONTH_PATTERN})\s+(\d{{4}})(?!\d)")
-ARTICLE = re.compile(rf"ماده\s+(?:رقم\s+)?(\d+|{ORDINAL_PATTERN})")
+ARTICLE = re.compile(rf"ماده\s+(?:رقم\s+)?\(?(\d+|{ORDINAL_PATTERN})\)?")
 THOUSANDS_COMMA = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
 SCALED_DIGITS = re.compile(rf"(\d+(?:\.\d+)?)\s+({'|'.join(SCALES)})(?!\w)")
 NUMBER = re.compile(r"(?<![\d.])\d+(?:\.\d+)?")

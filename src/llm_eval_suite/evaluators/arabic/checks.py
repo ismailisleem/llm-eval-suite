@@ -9,7 +9,7 @@ from llm_eval_suite.evaluators.arabic.extract import (
     extract_dates,
     extract_numbers,
 )
-from llm_eval_suite.evaluators.arabic.normalize import normalize
+from llm_eval_suite.evaluators.arabic.normalize import normalize, strip_list_markers
 from llm_eval_suite.evaluators.base import EvalContext
 
 
@@ -26,7 +26,26 @@ PROHIBIT = _words(
 )
 PERMIT = _words(("يجوز", "يحق", "يسمح", "يمكن"), ("مسموح", "جائز"))
 LIFTED_BAN = re.compile(r"(?<!\w)لا (?:يحظر|يمنع)")
+
+# A ban or permission term, possibly with the article or a "ب" before it.
+_TERM = r"(?:ب?(?:ال)?(?:ممنوع|محظور|مانع|مسموح|جائز)[اه]?|(?:يمنع|يحظر|يجوز|يحق|يسمح|يمكن)(?:ه|ها|هم|ك)?)"
+_GAP = r"(?:\s+[^\s،,.;:؛!؟?()]+){0,2}?"
+# Negated bans and permissions: "ليس ممنوعاً", "لا يوجد ما يمنع", "ليس من الجائز", "غير ممنوع".
+# These never count as a ban or a permission, so they are reported as negated (unsure).
+NEGATED = re.compile(
+    rf"(?<!\w)(?:ليس|ليست|ليسوا|لم يعد|لم تعد|لا يوجد|لا شيء|ما من|لن){_GAP}\s+{_TERM}(?!\w)"
+    rf"|(?<!\w)غير\s+ب?(?:ال)?(?:ممنوع|محظور)[اه]?(?!\w)"
+    r"|(?<!\w)لا مانع(?!\w)"
+)
 EXCEPTION = re.compile(r"(?<!\w)(?:الا|عدم)(?!\w)")
+# A negator or question word before a ban or permission term means the term is negated or questioned.
+# "خطأ" appears in normalized form ("خطا").
+NEGATOR = re.compile(r"(?<!\w)[وفبلك]?(?:لا|لم|لن|ما|ليس|ليست|ليسوا|غير|خطا|كلا|هل)(?!\w)")
+# These words anywhere in the answer make a polarity reading unsafe.
+FORBIDDEN = re.compile(r"[؟?]|(?<!\w)[وفبلك]?(?:بل|كلا|يصح|صحيح)(?!\w)")
+# A leading reply word such as "لا،" or "نعم،" answers a question and is not a negation.
+REPLY = re.compile(r"^(نعم|لا)\s*،\s*")
+
 REFUSAL = tuple(
     normalize(phrase)
     for phrase in (
@@ -42,27 +61,126 @@ REFUSAL = tuple(
         "غير مذكور",
     )
 )
+# Framing words a clean refusal may use besides the words of the question.
+FRAMING_WORDS = frozenset(
+    normalize(word)
+    for word in (
+        "عن",
+        "في",
+        "حول",
+        "بشأن",
+        "ذلك",
+        "أي",
+        "هذا",
+        "الأمر",
+        "النص",
+        "النصوص",
+        "المستند",
+        "الوثيقة",
+        "اللائحة",
+        "المرفقة",
+        "المواد",
+        "بحسب",
+        "حسب",
+        "وفق",
+        "عذرا",
+    )
+)
+# Question words that carry no content of their own and are not copied into an allowed set.
+QUESTION_STOPWORDS = frozenset(
+    normalize(word) for word in ("هل", "ما", "كم", "من", "متى", "أين", "ماذا", "لماذا")
+)
+PUNCTUATION = "،,;؛:()؟?!."
+SENTENCE_END = re.compile(r"[.!؟?\n]")
 
 
 def classify_polarity(answer: str) -> str:
-    """Return permit, prohibit, mixed, or unknown from the phrases in `answer`."""
-    if LIFTED_BAN.search(answer):
+    """Return permit, prohibit, mixed, negated, or unknown from the phrases in `answer`.
+
+    A ban or permission counts only when nothing before it negates or questions it. Any other
+    negation of the phrase, a condition, or a contrast makes the reading unknown or mixed.
+    """
+    if FORBIDDEN.search(answer):
+        return "unknown"
+
+    reply = REPLY.match(answer)
+    body = answer[reply.end() :] if reply else answer
+
+    if NEGATED.search(body):
+        return "negated"
+    if LIFTED_BAN.search(body):
         return "mixed"
 
-    prohibition = PROHIBIT.search(answer)
-    permits = PERMIT.search(PROHIBIT.sub(" ", answer))
+    prohibition = PROHIBIT.search(body)
+    permits = PERMIT.search(PROHIBIT.sub(" ", body))
 
-    if prohibition and (permits or EXCEPTION.search(answer, prohibition.end())):
+    if prohibition and (permits or EXCEPTION.search(body, prohibition.end())):
         return "mixed"
+
+    starts = [match.start() for pattern in (PROHIBIT, PERMIT) for match in pattern.finditer(body)]
+    if starts and NEGATOR.search(body[: min(starts)]):
+        return "unknown"
+
     if prohibition:
-        return "prohibit"
-    if permits:
-        return "permit"
-    return "unknown"
+        found = "prohibit"
+    elif permits:
+        found = "permit"
+    else:
+        return "unknown"
+    if reply and reply[1] == "لا" and found == "permit":
+        return "mixed"
+    return found
 
 
 def is_refusal(answer: str) -> bool:
     return any(phrase in answer for phrase in REFUSAL)
+
+
+def _tokens(text: str) -> list[str]:
+    return [word for word in (raw.strip(PUNCTUATION) for raw in text.split()) if word]
+
+
+def _strip_prefix(word: str, prefix: str) -> str:
+    rest = word[len(prefix) :]
+    return rest if word.startswith(prefix) and len(rest) >= 2 else word
+
+
+def _core(word: str) -> str:
+    """Remove the و, ل, لل and ال prefixes, keeping at least two letters."""
+    word = _strip_prefix(word, "و")
+    for prefix in ("لل", "ال", "ل"):
+        stripped = _strip_prefix(word, prefix)
+        if stripped != word:
+            return stripped
+    return word
+
+
+def _allowed_words(question: str) -> set[str]:
+    content = {word for word in _tokens(normalize(question)) if word not in QUESTION_STOPWORDS}
+    return content | {_core(word) for word in content} | FRAMING_WORDS
+
+
+def _is_allowed(word: str, allowed: set[str]) -> bool:
+    return word in allowed or _core(word) in allowed
+
+
+def _is_clean_refusal(answer: str, question: str) -> bool:
+    """True when the answer is one refusal and every other word is a word of the question
+    or a framing word. Any number, article, or other word makes it not clean."""
+    sentences = [s for s in SENTENCE_END.split(answer) if s.strip()]
+    if len(sentences) != 1:
+        return False
+    clause = sentences[0]
+    if extract_numbers(clause) or extract_articles(clause):
+        return False
+    allowed = _allowed_words(question)
+    for phrase in REFUSAL:
+        match = re.search(rf"(?<!\w){re.escape(phrase)}(?!\w)", clause)
+        if match is None:
+            continue
+        rest = clause[: match.start()] + " " + clause[match.end() :]
+        return all(_is_allowed(word, allowed) for word in _tokens(rest))
+    return False
 
 
 class ArabicGrounding:
@@ -73,14 +191,15 @@ class ArabicGrounding:
 
     def evaluate(self, case: Case, output: TargetOutput, ctx: EvalContext) -> EvalResult:
         question = normalize(case.input)
-        source = "\n".join(case.context)
+        source = "\n".join(strip_list_markers(part) for part in case.context)
         source_numbers = extract_numbers(normalize(source))
         source_dates = extract_dates(normalize(source))
         question_numbers = extract_numbers(question)
         question_dates = extract_dates(question)
 
-        answer_numbers = extract_numbers(normalize(output.text))
-        answer_dates = extract_dates(normalize(output.text))
+        answer = normalize(strip_list_markers(output.text))
+        answer_numbers = extract_numbers(answer)
+        answer_dates = extract_dates(answer)
 
         missing_numbers = [
             num for num in answer_numbers if num not in (source_numbers | question_numbers)
@@ -108,7 +227,7 @@ class ArabicRequiredValues:
         return "expected_numbers" in case.metadata or "expected_dates" in case.metadata
 
     def evaluate(self, case: Case, output: TargetOutput, ctx: EvalContext) -> EvalResult:
-        answer = normalize(output.text)
+        answer = normalize(strip_list_markers(output.text))
 
         if "expected_numbers" in case.metadata:
             expected_numbers = case.metadata["expected_numbers"]
@@ -153,7 +272,7 @@ class ArabicPolarity:
 
         if found_polarity == expected_polarity:
             return _passed(self.name)
-        if found_polarity in {"mixed", "unknown"}:
+        if found_polarity in {"mixed", "negated", "unknown"}:
             return _unsure(self.name, f"expected {expected_polarity}, found {found_polarity}")
         return _failed(self.name, f"expected {expected_polarity}, found {found_polarity}")
 
@@ -196,6 +315,8 @@ class ArabicRefusal:
 
         if must_refuse and not refused:
             return _unsure(self.name, "no known refusal wording")
+        if must_refuse and not _is_clean_refusal(answer, case.input):
+            return _unsure(self.name, "refusal with extra claims")
         if not must_refuse and refused:
             return _failed(self.name, "refused a question the source answers")
 
