@@ -35,7 +35,7 @@ different model in `llm-eval.yaml`.
 | Command | What it does |
 |---|---|
 | `les init [DIR] [--pack NAME] [--force]` | Create a starter config and example suite or pack |
-| `les packs` | List bundled packs: `rag_qa`, `chatbot`, `extraction` |
+| `les packs` | List bundled packs: `rag_qa`, `arabic_rag`, `chatbot`, `extraction` |
 | `les run SUITE [--target M] [--fail-under X] [--json]` | Run a suite; exit 1 if the pass rate is below X |
 | `les runs [--suite S] [--limit N]` / `les show RUN_ID [--all]` | Browse stored runs; failing cases first |
 | `les compare BASE CUR [--tolerance X] [--strict-cases] [--evaluator-tolerance NAME=X] [--pass-rate-tolerance X] [--min-pass-rate X]` | Regression check between two runs (exit 1 on regression) |
