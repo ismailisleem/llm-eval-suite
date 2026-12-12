@@ -110,6 +110,12 @@ Tests reference these IDs with `# REQ: R-XXX-NN`.
 - **R-RUN-09**: empty suite (Suite requires cases; if Suite(cases=[]) raises a validation error, assert that instead) and a single-case suite work.
 - **R-RUN-10**: A suite may set include_context: true (default false). Then, for a case that has context, the prompt sent to the target contains every context passage and then the question, with an instruction to answer from that context. Cases without context, and suites without the flag, send case.input unchanged. Evaluators still receive the original case. The rag_qa pack sets include_context: true.
 
+## AR
+
+- **R-AR-01**: the Arabic checks fail a wrong number or date, a swapped ban and permission, a wrong article and a wrong refusal, apply only to cases that carry their expectation, and report `unsure` when they cannot decide.
+- **R-AR-02**: `init --pack arabic_rag` gives a runnable suite with unanswerable cases, the five checks, groundedness and consistency, and an Arabic context instruction sent to the target.
+- **R-AR-03**: the number of cases with an unsure check is shown in the CLI summary, the HTML report and the dashboard, and only when it is above zero.
+
 ## STO
 
 - **R-STO-01**: A saved run is returned unchanged by get_run (equal to the original, including case results, timestamps and status); unknown id returns None.
