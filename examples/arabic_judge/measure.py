@@ -36,21 +36,29 @@ def load_cases():
         return {c.id: c for c in suite.cases}
 
 
+CALL_ERROR = "Judge failed: judge call failed"
+
+
 def evaluate_item(provider, case, label, answer):
+    """Return (outcome, message). A provider error is reported apart from an unreadable reply."""
     metrics = [Groundedness(threshold=0.7), Consistency(threshold=0.7)]
     results = [
         m.evaluate(case, TargetOutput(text=answer), EvalContext(providers={"judge": provider}))
         for m in metrics
     ]
     for r in results:
+        if r.reason.startswith(CALL_ERROR):
+            return "error", r.reason
+    for r in results:
         if r.reason.startswith("Judge failed"):
-            return "unreadable"
+            return "unreadable", r.reason
     judged_correct = all(r.passed for r in results)
-    return (
+    outcome = (
         "right"
         if judged_correct == (label == "correct")
         else ("false_pass" if judged_correct else "false_fail")
     )
+    return outcome, ""
 
 
 def main():
@@ -66,6 +74,8 @@ def main():
         false_passes = 0
         false_fails = 0
         unreadable = 0
+        errors = 0
+        first_error = None
 
         for item in data:
             case_id = item["case"]
@@ -73,7 +83,7 @@ def main():
             answer = item["answer"]
             case = cases[case_id]
 
-            result = evaluate_item(provider, case, label, answer)
+            result, message = evaluate_item(provider, case, label, answer)
             if result == "right":
                 right += 1
             elif result == "false_pass":
@@ -84,15 +94,24 @@ def main():
                 wrong_decisions.append((model, case_id, label, answer))
             elif result == "unreadable":
                 unreadable += 1
+            elif result == "error":
+                errors += 1
+                if first_error is None:
+                    first_error = message
 
             sys.stderr.write(f"Processed: {case_id}\n")
             sys.stderr.flush()
 
+        if first_error is not None:
+            sys.stderr.write(f"First error for {model}: {first_error}\n")
+            sys.stderr.flush()
+
         output = (
             f"### Model: {model}\n\n"
-            f"| Model | Items | Right | False passes | False fails | Unreadable |\n"
-            f"|-------|-------|-------|--------------|-------------|------------|\n"
-            f"| {model} | {items} | {right} | {false_passes} | {false_fails} | {unreadable} |\n\n"
+            f"| Model | Items | Right | False passes | False fails | Unreadable | Errors |\n"
+            f"|-------|-------|-------|--------------|-------------|------------|--------|\n"
+            f"| {model} | {items} | {right} | {false_passes} | {false_fails} | {unreadable} "
+            f"| {errors} |\n\n"
         )
 
         if args.output:
