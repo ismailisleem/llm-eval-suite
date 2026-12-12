@@ -80,11 +80,12 @@ Details of the outcomes:
   1, 2, 3, ... in order from the first one. Any other leading number is checked. A dotted marker such
   as "1." is still counted, so an answer that uses it can fail the grounding check.
 
-Known limits (all unsure, never a pass):
+Known limits:
 
 - An answer of the form "لا + verb" (for example لا يصرف البدل قبل سنة) is not read as a ban.
-- Conditions attached to a ban (for example "يمنع صرف البدل قبل سنة") are not detected by these rules;
-  such an answer passes as prohibit if the ban word is found and no other rule fails.
+- A condition attached to a ban is not detected: "يمنع صرف البدل قبل سنة" can pass as prohibit.
+- The accepted refusal wording is narrow, so a clean refusal phrased another way (for example
+  "لا تتضمن اللائحة أي نص عن غرامة التأخير") is unsure.
 - Dual forms of time units (for example أسبوعين as 14 days) are not converted.
 - Feminine forms of the positive ban words (ممنوعة، محظورة) are not detected as bans.
 
