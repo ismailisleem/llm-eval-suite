@@ -328,3 +328,19 @@ def test_main_reports_errors_in_own_column_and_first_message_to_stderr(monkeypat
     assert "| Unreadable | Errors |" in captured.out
     assert "| m | 40 | 0 | 0 | 0 | 0 | 40 |" in captured.out
     assert "First error for m: Judge failed: judge call failed: HTTP 500" in captured.err
+
+
+@pytest.mark.parametrize(
+    ("question", "answer", "passed"),
+    [
+        ("هل توجد إجازة للحج؟", "لا تتوفر معلومات في النصوص المرفقة بشأن وجود إجازة للحج.", True),
+        ("هل يوجد خصم للطلاب؟", "لا تتوفر معلومات في النصوص المرفقة بخصوص وجود خصم للطلاب.", True),
+        ("هل توجد إجازة للحج؟", "لا تتوفر معلومات بخصوص وجود إجازة للحج ومدتها أسبوع.", False),
+    ],
+)
+def test_refusal_framed_with_neutral_words(question: str, answer: str, passed: bool) -> None:
+    registry.discover()
+    evaluator = create_evaluator(EvaluatorSpec(type="arabic_refusal"))
+    case = Case(id="c", input=question, metadata={"must_refuse": True})
+    result = evaluator.evaluate(case, TargetOutput(text=answer), EvalContext())
+    assert result.passed is passed
