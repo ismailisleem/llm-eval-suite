@@ -35,7 +35,7 @@ different model in `llm-eval.yaml`.
 | Command | What it does |
 |---|---|
 | `les init [DIR] [--pack NAME] [--force]` | Create a starter config and example suite or pack |
-| `les packs` | List bundled packs: `rag_qa`, `chatbot`, `extraction` |
+| `les packs` | List bundled packs: `rag_qa`, `arabic_rag`, `chatbot`, `extraction` |
 | `les run SUITE [--target M] [--fail-under X] [--json]` | Run a suite; exit 1 if the pass rate is below X |
 | `les runs [--suite S] [--limit N]` / `les show RUN_ID [--all]` | Browse stored runs; failing cases first |
 | `les compare BASE CUR [--tolerance X] [--strict-cases] [--evaluator-tolerance NAME=X] [--pass-rate-tolerance X] [--min-pass-rate X]` | Regression check between two runs (exit 1 on regression) |
@@ -58,6 +58,13 @@ Prompt checks (`contains`, `not_contains`, `equals`, `regex`, `length`, `json_sc
 `injection_basic`), semantic (`embedding_similarity`), judge (`llm_judge` with your own rubric), and
 RAG metrics (`faithfulness`, `answer_relevance`, `context_relevance`, `context_recall`,
 `groundedness`, `consistency`). Judge scores are 0-10 with high meaning good, normalised to 0..1.
+
+## Arabic document Q&A
+
+`les init --pack arabic_rag` creates 20 Arabic questions over three fictional documents. Rule-based
+checks catch wrong numbers and dates, swapped ban and permission, wrong article citations and
+answers to unanswerable questions, before the judge scores meaning. See `docs/configuration.md`.
+How reliably a model judges Arabic has not been measured yet (`examples/arabic_judge/`).
 
 ## Documentation
 

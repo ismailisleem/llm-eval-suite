@@ -4,7 +4,7 @@ Each requirement-based end-to-end test carries a `# REQ: R-XXX-NN` tag. The requ
 is in `docs/REQUIREMENTS.md`. This table is built from those tags
 (`grep -rn "REQ: R-" tests/e2e`).
 
-Areas: API, CFG, CLI, CMP, EVL, JDG, PRV, RAG, REG, RUN, STO, SUI.
+Areas: API, AR, CFG, CLI, CMP, EVL, JDG, PRV, RAG, REG, RUN, STO, SUI.
 
 | Requirement | Tests | File(s) |
 |---|---|---|
@@ -13,6 +13,9 @@ Areas: API, CFG, CLI, CMP, EVL, JDG, PRV, RAG, REG, RUN, STO, SUI.
 | R-API-03 | 2 | test_api_e2e.py |
 | R-API-04 | 3 | test_api_e2e.py |
 | R-API-05 | 5 | test_api_e2e.py |
+| R-AR-01 | 3 | test_arabic_pack_e2e.py |
+| R-AR-02 | 2 | test_arabic_pack_e2e.py |
+| R-AR-03 | 3 | test_arabic_pack_e2e.py |
 | R-CFG-01 | 4 | test_config_a.py |
 | R-CFG-02 | 2 | test_config_b.py |
 | R-CFG-03 | 3 | test_config_b.py |

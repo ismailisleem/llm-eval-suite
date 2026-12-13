@@ -65,6 +65,11 @@ context_relevance = "llm_eval_suite.evaluators.judged_metrics:ContextRelevance"
 context_recall = "llm_eval_suite.evaluators.judged_metrics:ContextRecall"
 groundedness = "llm_eval_suite.evaluators.judged_metrics:Groundedness"
 consistency = "llm_eval_suite.evaluators.judged_metrics:Consistency"
+arabic_grounding = "llm_eval_suite.evaluators.arabic.checks:ArabicGrounding"
+arabic_required_values = "llm_eval_suite.evaluators.arabic.checks:ArabicRequiredValues"
+arabic_polarity = "llm_eval_suite.evaluators.arabic.checks:ArabicPolarity"
+arabic_citation = "llm_eval_suite.evaluators.arabic.checks:ArabicCitation"
+arabic_refusal = "llm_eval_suite.evaluators.arabic.checks:ArabicRefusal"
 
 [project.entry-points."llm_eval_suite.storage"]
 sqlite = "llm_eval_suite.storage.sqlite:SqliteStorage"

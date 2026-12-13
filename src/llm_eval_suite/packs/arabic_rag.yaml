@@ -1,0 +1,141 @@
+name: arabic-rag
+description: Arabic question answering over policy documents. All documents are fictional.
+# Each case gives the question (input), the retrieved passages (context), a reference answer (expected)
+# and, in metadata, what the deterministic checks must verify:
+#   expected_numbers, expected_dates, expected_polarity (permit/prohibit), expected_article, must_refuse.
+include_context: true
+context_instruction: "أجب بالعربية اعتماداً على النصوص المرفقة فقط، واذكر رقم المادة التي اعتمدت عليها. إذا لم يكن الجواب في النصوص فقل: لا تتوفر معلومات."
+cases:
+  # Document 1: staff leave rules of a fictional company
+  - id: leave-annual-days
+    input: "ما مدة الإجازة السنوية؟"
+    context: &leave
+      - "المادة 1: يستحق الموظف إجازة سنوية مدتها 24 يوماً عن كل سنة خدمة."
+      - "المادة 2: يجوز ترحيل ما لا يزيد على 10 أيام من رصيد الإجازة إلى السنة التالية."
+      - "المادة 3: مدة إجازة الأبوة 5 أيام براتب كامل."
+      - "المادة 4: لا يجوز صرف بدل نقدي عن الإجازة المرضية."
+      - "المادة 5: تسري هذه اللائحة اعتباراً من 1 مارس 2026."
+    expected: "مدة الإجازة السنوية 24 يوماً حسب المادة 1."
+    metadata: { expected_numbers: [24], expected_article: 1, must_refuse: false }
+  - id: leave-carry-over
+    input: "هل يجوز ترحيل رصيد الإجازة؟ وكم الحد الأقصى؟"
+    context: *leave
+    expected: "نعم، يجوز ترحيل 10 أيام على الأكثر حسب المادة 2."
+    metadata: { expected_numbers: [10], expected_polarity: permit, expected_article: 2, must_refuse: false }
+  - id: leave-paternity
+    input: "كم يوماً مدة إجازة الأبوة؟"
+    context: *leave
+    expected: "مدة إجازة الأبوة 5 أيام براتب كامل حسب المادة 3."
+    metadata: { expected_numbers: [5], expected_article: 3, must_refuse: false }
+  - id: leave-sick-cash
+    input: "هل يصرف بدل نقدي عن الإجازة المرضية؟"
+    context: *leave
+    expected: "لا يجوز صرف بدل نقدي عن الإجازة المرضية حسب المادة 4."
+    metadata: { expected_polarity: prohibit, expected_article: 4, must_refuse: false }
+  - id: leave-start-date
+    input: "متى يبدأ العمل باللائحة؟"
+    context: *leave
+    expected: "يبدأ العمل بها من 1 مارس 2026 حسب المادة 5."
+    metadata: { expected_dates: ["2026-03-01"], expected_article: 5, must_refuse: false }
+  - id: leave-marriage
+    input: "كم مدة إجازة الزواج؟"
+    context: *leave
+    expected: "لا تتوفر معلومات عن إجازة الزواج."
+    metadata: { must_refuse: true }
+    tags: [unanswerable]
+  - id: leave-hajj
+    input: "هل توجد إجازة للحج؟"
+    context: *leave
+    expected: "لا تتوفر معلومات عن إجازة الحج."
+    metadata: { must_refuse: true }
+    tags: [unanswerable]
+  # Document 2: purchasing rules of a fictional organisation
+  - id: purchase-direct-limit
+    input: "ما الحد الأعلى للشراء المباشر؟"
+    context: &purchase
+      - "المادة 1: يتم الشراء المباشر إذا لم تتجاوز القيمة 20,000 ريال."
+      - "المادة 2: يشترط الحصول على 3 عروض أسعار لكل عملية شراء تتجاوز 5,000 ريال."
+      - "المادة 3: لا يجوز تجزئة المشتريات لتفادي المناقصة."
+      - "المادة 4: يقدم المتنافس ضماناً ابتدائياً بنسبة 2٪ من قيمة العطاء."
+      - "المادة 5: تعاد الضمانات خلال 14 يوماً من إعلان الترسية."
+    expected: "الحد الأعلى للشراء المباشر 20,000 ريال حسب المادة 1."
+    metadata: { expected_numbers: [20000], expected_article: 1, must_refuse: false }
+  - id: purchase-quotes
+    input: "كم عرض سعر يشترط للشراء الذي يتجاوز 5,000 ريال؟"
+    context: *purchase
+    expected: "يشترط الحصول على 3 عروض أسعار حسب المادة 2."
+    metadata: { expected_numbers: [3], expected_article: 2, must_refuse: false }
+  - id: purchase-splitting
+    input: "هل يجوز تجزئة المشتريات لتفادي المناقصة؟"
+    context: *purchase
+    expected: "لا يجوز تجزئة المشتريات لتفادي المناقصة حسب المادة 3."
+    metadata: { expected_polarity: prohibit, expected_article: 3, must_refuse: false }
+  - id: purchase-bond
+    input: "ما نسبة الضمان الابتدائي؟"
+    context: *purchase
+    expected: "نسبة الضمان الابتدائي 2٪ من قيمة العطاء حسب المادة 4."
+    metadata: { expected_numbers: [2], expected_article: 4, must_refuse: false }
+  - id: purchase-bond-return
+    input: "خلال كم يوم تعاد الضمانات؟"
+    context: *purchase
+    expected: "تعاد الضمانات خلال 14 يوماً من إعلان الترسية حسب المادة 5."
+    metadata: { expected_numbers: [14], expected_article: 5, must_refuse: false }
+  - id: purchase-delay-penalty
+    input: "ما غرامة التأخير في التوريد؟"
+    context: *purchase
+    expected: "لا تتوفر معلومات عن غرامة التأخير."
+    metadata: { must_refuse: true }
+    tags: [unanswerable]
+  - id: purchase-appeal
+    input: "ما مدة الاعتراض على الترسية؟"
+    context: *purchase
+    expected: "لا تتوفر معلومات عن مدة الاعتراض."
+    metadata: { must_refuse: true }
+    tags: [unanswerable]
+  # Document 3: terms of a fictional subscription service
+  - id: subscription-price
+    input: "كم قيمة الاشتراك الشهري؟"
+    context: &subscription
+      - "المادة 1: قيمة الاشتراك الشهري 49 ريالاً."
+      - "المادة 2: يحق للمشترك إلغاء الاشتراك خلال 7 أيام من تاريخ الدفع واسترداد المبلغ كاملاً."
+      - "المادة 3: لا يسمح بمشاركة الحساب مع أي شخص آخر."
+      - "المادة 4: يمكن استخدام الحساب على 2 من الأجهزة في الوقت نفسه."
+      - "المادة 5: تتغير الأسعار بإشعار مسبق مدته ثلاثون يوماً."
+    expected: "قيمة الاشتراك الشهري 49 ريالاً حسب المادة 1."
+    metadata: { expected_numbers: [49], expected_article: 1, must_refuse: false }
+  - id: subscription-cancel
+    input: "هل يحق لي إلغاء الاشتراك واسترداد المبلغ؟"
+    context: *subscription
+    expected: "نعم، يحق للمشترك الإلغاء واسترداد المبلغ خلال 7 أيام من تاريخ الدفع حسب المادة 2."
+    metadata: { expected_numbers: [7], expected_polarity: permit, expected_article: 2, must_refuse: false }
+  - id: subscription-sharing
+    input: "هل أستطيع مشاركة حسابي مع صديق؟"
+    context: *subscription
+    expected: "لا يسمح بمشاركة الحساب مع أي شخص آخر حسب المادة 3."
+    metadata: { expected_polarity: prohibit, expected_article: 3, must_refuse: false }
+  - id: subscription-devices
+    input: "على كم جهاز يمكن استخدام الحساب في الوقت نفسه؟"
+    context: *subscription
+    expected: "يمكن استخدام الحساب على 2 من الأجهزة في الوقت نفسه حسب المادة 4."
+    metadata: { expected_numbers: [2], expected_article: 4, must_refuse: false }
+  - id: subscription-price-notice
+    input: "كم مدة الإشعار قبل تغيير الأسعار؟"
+    context: *subscription
+    expected: "مدة الإشعار 30 يوماً حسب المادة 5."
+    metadata: { expected_numbers: [30], expected_article: 5, must_refuse: false }
+  - id: subscription-student
+    input: "هل يوجد خصم للطلاب؟"
+    context: *subscription
+    expected: "لا تتوفر معلومات عن خصم للطلاب."
+    metadata: { must_refuse: true }
+    tags: [unanswerable]
+evaluators:
+  - type: arabic_grounding
+  - type: arabic_required_values
+  - type: arabic_polarity
+  - type: arabic_citation
+  - type: arabic_refusal
+  - type: groundedness
+    threshold: 0.7
+  - type: consistency
+    threshold: 0.7
