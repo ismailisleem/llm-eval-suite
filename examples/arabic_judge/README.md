@@ -2,7 +2,7 @@
 
 **Not measured yet.** No claim is made about how reliably any model judges Arabic answers.
 
-`labelled.yaml` holds 40 answers to the `arabic_rag` questions, half marked correct and half
+`labelled.yaml` holds 50 answers to the `arabic_rag` questions, half marked correct and half
 incorrect. `measure.py` runs `groundedness` and `consistency` on them with one or more Ollama models
 and counts right decisions, false passes, false fails, unreadable replies and errors. An error is a
 failed provider call (for example a timeout or an HTTP error); it is counted in its own column, not
