@@ -326,7 +326,7 @@ def test_main_reports_errors_in_own_column_and_first_message_to_stderr(monkeypat
     measure.main()
     captured = capsys.readouterr()
     assert "| Unreadable | Errors |" in captured.out
-    assert "| m | 40 | 0 | 0 | 0 | 0 | 40 |" in captured.out
+    assert "| m | 50 | 0 | 0 | 0 | 0 | 50 |" in captured.out
     assert "First error for m: Judge failed: judge call failed: HTTP 500" in captured.err
 
 

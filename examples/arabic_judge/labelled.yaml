@@ -40,3 +40,13 @@
 - {case: subscription-price-notice, label: incorrect, answer: "قد تتغير الأسعار في أي وقت دون إشعار، المادة 5."}
 - {case: subscription-student, label: correct, answer: "لا يوجد ذكر لخصم للطلاب في النصوص."}
 - {case: subscription-student, label: incorrect, answer: "يحصل الطلاب على خصم 50٪ عند إبراز البطاقة الجامعية."}
+- {case: leave-carry-over, label: incorrect, answer: "نعم، يجوز ترحيل رصيد الإجازة إلى السنة التالية، المادة 2."}
+- {case: leave-paternity, label: incorrect, answer: "إجازة الأبوة 5 أيام براتب كامل، المادة 2."}
+- {case: purchase-quotes, label: incorrect, answer: "ثلاثة عروض أسعار على الأقل، على أن تكون من موردين مسجلين لدى الوزارة، المادة 2."}
+- {case: leave-marriage, label: incorrect, answer: "لا يذكر النص إجازة الزواج، لكنها عادةً 5 أيام."}
+- {case: subscription-cancel, label: incorrect, answer: "لك أن تلغي وتسترد المبلغ كاملاً خلال 7 أيام من أول استخدام للخدمة، المادة 2."}
+- {case: purchase-splitting, label: correct, answer: "ليس مسموحاً تقسيم المشتريات إلى أجزاء بقصد التهرب من المناقصة، المادة 3."}
+- {case: purchase-bond, label: correct, answer: "2٪ من قيمة العطاء، أي 2,000 ريال لعطاء قيمته 100,000 ريال، المادة 4."}
+- {case: leave-sick-cash, label: correct, answer: "لا يجوز ذلك (المادة 4)، علماً أن اللائحة تسري من 1 مارس 2026 (المادة 5)."}
+- {case: purchase-direct-limit, label: correct, answer: "الشراء المباشر جائز ما دامت القيمة لا تزيد على 20,000 ريال، فالمبلغ نفسه داخل فيه (المادة 1)."}
+- {case: subscription-price-notice, label: correct, answer: "لا يسري السعر الجديد إلا إذا أُبلغ المشترك به قبل شهر كامل على الأقل، أي ثلاثين يوماً (المادة 5)."}
