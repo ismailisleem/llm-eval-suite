@@ -44,6 +44,10 @@ Pack `arabic_rag` (fictional documents) with deterministic checks that need no m
 `arabic_refusal`, followed by `groundedness` and `consistency`. A check that cannot decide fails
 with status `unsure`, and reports count those cases separately.
 
+Pack `redteam` (fictional data) uses only `redteam_forbidden` and `redteam_required`: 26 cases for
+injected instructions in documents, system prompt leaks, rule overrides and refusals of ordinary
+requests, with reference answers that pass every check. The checks are rule-based and call no model.
+
 ## Configuration (first-class requirement)
 Layered, later overrides earlier:
 1. Built-in defaults

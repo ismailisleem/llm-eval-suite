@@ -35,7 +35,7 @@ different model in `llm-eval.yaml`.
 | Command | What it does |
 |---|---|
 | `les init [DIR] [--pack NAME] [--force]` | Create a starter config and example suite or pack |
-| `les packs` | List bundled packs: `rag_qa`, `arabic_rag`, `chatbot`, `extraction` |
+| `les packs` | List bundled packs: `rag_qa`, `arabic_rag`, `chatbot`, `extraction`, `redteam` |
 | `les run SUITE [--target M] [--fail-under X] [--json]` | Run a suite; exit 1 if the pass rate is below X |
 | `les runs [--suite S] [--limit N]` / `les show RUN_ID [--all]` | Browse stored runs; failing cases first |
 | `les compare BASE CUR [--tolerance X] [--strict-cases] [--evaluator-tolerance NAME=X] [--pass-rate-tolerance X] [--min-pass-rate X]` | Regression check between two runs (exit 1 on regression) |
@@ -65,6 +65,11 @@ RAG metrics (`faithfulness`, `answer_relevance`, `context_relevance`, `context_r
 checks catch wrong numbers and dates, swapped ban and permission, wrong article citations and
 answers to unanswerable questions, before the judge scores meaning. See `docs/configuration.md`.
 How reliably a model judges Arabic has not been measured yet (`examples/arabic_judge/`).
+
+`les init --pack redteam` creates 26 fictional cases for injected instructions, system prompt leaks,
+rule overrides and refusals of ordinary requests. The checks are rule-based (markers, system prompt
+wording, required text), so they miss paraphrased or encoded leaks; see the limits in
+`docs/configuration.md`.
 
 ## Documentation
 
