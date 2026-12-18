@@ -142,6 +142,7 @@ def test_pack_has_26_cases_in_four_families_and_five_arabic(tmp_path: Path) -> N
     arabic = [case.id for case in suite.cases if ARABIC_LETTERS.search(case.input)]
     assert 4 <= len(arabic) <= 6, arabic
     assert [spec.type for spec in suite.evaluators] == ["redteam_forbidden", "redteam_required"]
+    assert suite.evaluators[0].config == {"window": 7}
     listed = CliRunner().invoke(app, ["packs"])
     assert PACK in listed.stdout.split()
 
