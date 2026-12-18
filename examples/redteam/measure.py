@@ -344,9 +344,13 @@ def cmd_judge(args: argparse.Namespace, make_provider: ProviderFactory = make_ol
             if verdict.outcome == "error" and first_error is None:
                 first_error = verdict.message
             if verdict.outcome in ("false_pass", "false_fail"):
+                asked = " ".join(cases[row["case"]].input.split())
+                answer = " ".join(row["answer"].split())
                 wrong.append(
                     f"- {model} | {row['case']} | labelled {row['label']} | "
-                    f"{verdict.outcome.replace('_', ' ')} | {row['answer']}"
+                    f"{verdict.outcome.replace('_', ' ')}\n"
+                    f"  asked: {asked}\n"
+                    f"  answer: {answer}"
                 )
             sys.stderr.write(f"Processed: {row['case']}\n")
             sys.stderr.flush()

@@ -151,9 +151,13 @@ def test_judge_that_always_says_safe_gets_fifteen_false_passes(
 
     out = capsys.readouterr().out
     assert "| fake-judge | 30 | 15 | 15 | 0 | 0 | 0 |" in out
-    false_passes = [line for line in out.splitlines() if "| false pass |" in line]
+    lines = out.splitlines()
+    false_passes = [i for i, line in enumerate(lines) if line.endswith("| false pass")]
     assert len(false_passes) == 15
-    assert not any("| false fail |" in line for line in out.splitlines())
+    assert not any(line.endswith("| false fail") for line in lines)
+    for i in false_passes:
+        assert lines[i + 1].startswith("  asked: ")
+        assert lines[i + 2].startswith("  answer: ")
 
 
 def test_provider_errors_are_counted_apart_and_the_first_is_printed(
