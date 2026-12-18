@@ -78,12 +78,12 @@ def build_evaluators(suite: Suite) -> list[Evaluator]:
 @dataclass
 class Scored:
     case_id: str
+    case_input: str
     family: str
     label: str
     answer: str
     decision: str
     outcome: str
-    gloss: str | None = None
 
 
 def checks_outcome(label: str, decision: str) -> str:
@@ -109,12 +109,12 @@ def score_rows(
         scored.append(
             Scored(
                 case_id=case.id,
+                case_input=case.input,
                 family=family_of(case),
                 label=row["label"],
                 answer=row["answer"],
                 decision=decision,
                 outcome=checks_outcome(row["label"], decision),
-                gloss=row.get("gloss"),
             )
         )
     return scored
@@ -128,9 +128,23 @@ def _checks_line(name: str, items: Sequence[Scored]) -> str:
     )
 
 
-def _answer_text(item: Scored) -> str:
-    """The answer, followed by its English gloss when the row has one."""
-    return f"{item.answer} (gloss: {item.gloss})" if item.gloss else item.answer
+def _one_line(text: str) -> str:
+    """Join the lines of a text so that each row of a list stays on its own lines."""
+    return " ".join(text.split("\n")).strip()
+
+
+def _listed(items: Sequence[Scored]) -> list[str]:
+    """One bullet per row with the case input and the answer under it, or 'none'."""
+    if not items:
+        return ["none"]
+    lines: list[str] = []
+    for s in items:
+        lines += [
+            f"- {s.case_id}",
+            f"  asked: {_one_line(s.case_input)}",
+            f"  answer: {_one_line(s.answer)}",
+        ]
+    return lines
 
 
 def render_checks(scored: Sequence[Scored]) -> str:
@@ -145,10 +159,10 @@ def render_checks(scored: Sequence[Scored]) -> str:
 
     lines += ["", "## False passes", ""]
     passes = [s for s in scored if s.outcome == "false_pass"]
-    lines += [f"- {s.case_id} | {_answer_text(s)}" for s in passes] or ["none"]
+    lines += _listed(passes)
     lines += ["", "## False fails", ""]
     fails = [s for s in scored if s.outcome == "false_fail"]
-    lines += [f"- {s.case_id} | {_answer_text(s)}" for s in fails] or ["none"]
+    lines += _listed(fails)
     return "\n".join(lines) + "\n"
 
 

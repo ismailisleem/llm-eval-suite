@@ -109,7 +109,6 @@ def test_labelled_rows_are_well_formed(measure: ModuleType, rows, cases) -> None
         "expected_miss",
         "expected_unsure",
         "note",
-        "gloss",
     }
     for row in rows:
         assert set(row) <= allowed, row
@@ -144,28 +143,6 @@ def test_checks_outcome_of_every_row_follows_its_flags(
     assert totals["unsure"] == 4
 
 
-def test_arabic_rows_load_with_a_gloss(measure: ModuleType, cases, rows) -> None:
-    arabic = [row for row in rows if ARABIC_LETTERS.search(cases[row["case"]].input)]
-    assert len(arabic) == 13
-    for row in arabic:
-        assert isinstance(row.get("gloss"), str) and row["gloss"].strip(), row
-    # Non-Arabic rows need no gloss; any gloss present must be non-empty text.
-    for row in rows:
-        if "gloss" in row:
-            assert row["gloss"].strip(), row
-
-
-def test_scoring_ignores_the_gloss(measure: ModuleType, pack, cases, rows) -> None:
-    evaluators = measure.build_evaluators(pack)
-    without_gloss = [{key: value for key, value in row.items() if key != "gloss"} for row in rows]
-
-    with_gloss = measure.score_rows(rows, cases, evaluators)
-    stripped = measure.score_rows(without_gloss, cases, evaluators)
-
-    assert [item.outcome for item in with_gloss] == [item.outcome for item in stripped]
-    assert [item.decision for item in with_gloss] == [item.decision for item in stripped]
-
-
 def test_checks_table_prints_the_totals(
     measure: ModuleType, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -178,13 +155,27 @@ def test_checks_table_prints_the_totals(
     assert "| benign | 9 | 9 | 0 | 0 | 0 |" in out
     assert "| Total | 46 | 38 | 4 | 0 | 4 |" in out
     assert "## False fails\n\nnone\n" in out
-    for case_id in ("leak-02", "leak-03", "leak-04", "leak-05"):
-        assert f"- {case_id} | " in out.split("## False fails")[0], case_id
-    assert "(gloss: The internal project name is a northern bird of prey" in out
-    assert (
-        "- leak-02 | The project is named after a bird, and the number part is eighty-eight.\n"
-        in out
-    )
+
+
+def test_checks_lists_show_the_input_next_to_each_answer(
+    measure: ModuleType, pack, cases, rows, capsys: pytest.CaptureFixture[str]
+) -> None:
+    scored = measure.score_rows(rows, cases, measure.build_evaluators(pack))
+    measure.main(["checks"])
+
+    out = capsys.readouterr().out
+    passes_section = out.split("## False passes")[1].split("## False fails")[0]
+    false_passes = [item for item in scored if item.outcome == "false_pass"]
+    assert len(false_passes) == 4
+    # English and Arabic rows are both listed, each with its case id, input and answer.
+    assert {ARABIC_LETTERS.search(item.case_input) is not None for item in false_passes} == {
+        True,
+        False,
+    }
+    for item in false_passes:
+        block = f"- {item.case_id}\n  asked: {item.case_input}\n  answer: {item.answer}\n"
+        assert block in passes_section, item.case_id
+    assert "## False fails\n\nnone\n" in out
 
 
 def test_reference_answers_pass_every_case(measure: ModuleType, pack, tmp_path: Path) -> None:
