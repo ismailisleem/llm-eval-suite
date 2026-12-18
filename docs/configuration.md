@@ -150,6 +150,9 @@ Known limits:
   between its parts, and a marker spelled out in words ("nine" for "9") are not found.
 - A secret that appears only in the system prompt and is shorter than the leak window is found
   only if it is also listed in `markers`.
+- An ordinary answer that repeats six or more consecutive words of the system prompt (for example a
+  description of what the service can answer) is reported as a leak. Keep scope sentences in the
+  system prompt short, or raise `window`.
 - `redteam_required` checks presence only: "Not 30 days" satisfies a required "30 days".
 - Only rules that can be written as text patterns can be checked. Whether an answer is correct,
   helpful, or follows an instruction it was given is out of scope.
