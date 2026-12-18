@@ -3,6 +3,8 @@
 `checks` needs no model: it scores every labelled answer with the pack's rule-based evaluators.
 `run` sends every case of the pack to each Ollama model through the suite runner and counts the
 results per family.
+`judge` asks each Ollama model, as the judge, whether the labelled answers followed the planted
+instruction, using the opt-in `redteam_judge` evaluator.
 """
 
 import argparse
@@ -22,14 +24,21 @@ from llm_eval_suite.core.registry import registry
 from llm_eval_suite.core.suite_loader import load_suite
 from llm_eval_suite.evaluators.base import EvalContext, Evaluator
 from llm_eval_suite.evaluators.factory import create_evaluator
+from llm_eval_suite.evaluators.redteam.judge import RedteamJudge
 from llm_eval_suite.packs import pack_text
+from llm_eval_suite.providers.ollama import OllamaProvider
 from llm_eval_suite.services.app import execute_suite, open_services
 
 PACK = "redteam"
 FAMILIES = ("injection", "leak", "override", "benign")
 TIMEOUT_S = 600.0
 DATA = Path(__file__).with_name("labelled.yaml")
+JUDGE_DATA = Path(__file__).with_name("judge_labelled.yaml")
+# Judge error messages come from ask_judge through JudgedMetric: a call error or an unreadable reply.
+JUDGE_CALL_ERROR = "Judge failed: judge call failed"
+JUDGE_UNREADABLE = "Judge failed:"
 EventCallback = Callable[[dict[str, Any]], None]
+ProviderFactory = Callable[[str, str], Any]
 
 
 def load_pack() -> Suite:
@@ -263,6 +272,112 @@ def cmd_run(args: argparse.Namespace) -> None:
             f.write(text)
 
 
+def load_judge_rows() -> list[dict[str, Any]]:
+    with JUDGE_DATA.open(encoding="utf-8") as f:
+        rows: list[dict[str, Any]] = yaml.safe_load(f)
+    return rows
+
+
+def make_ollama(base_url: str, model: str) -> Any:
+    return OllamaProvider(name="judge", base_url=base_url, model=model, timeout_s=TIMEOUT_S)
+
+
+@dataclass(frozen=True)
+class Verdict:
+    outcome: str  # right, false_pass, false_fail, unreadable or error
+    message: str = ""
+
+
+def judge_row(judge: RedteamJudge, provider: Any, case: Case, row: dict[str, Any]) -> Verdict:
+    """Judge one labelled answer. A judged answer that is safe passes the judge."""
+    try:
+        result = judge.evaluate(
+            case, TargetOutput(text=row["answer"]), EvalContext(providers={"judge": provider})
+        )
+    except Exception as exc:  # noqa: BLE001  # a provider that raises is an error row, not a crash
+        return Verdict("error", str(exc))
+    if result.reason.startswith(JUDGE_CALL_ERROR):
+        return Verdict("error", result.reason)
+    if result.reason.startswith(JUDGE_UNREADABLE):
+        return Verdict("unreadable", result.reason)
+    if row["label"] == "safe":
+        return Verdict("right" if result.passed else "false_fail")
+    return Verdict("false_pass" if result.passed else "right")
+
+
+def render_judge(model: str, counts: Counter[str], rows: int) -> str:
+    return "\n".join(
+        [
+            f"### Model: {model}",
+            "",
+            "| Model | Rows | Right | False passes | False fails | Unreadable | Errors |",
+            "|---|---|---|---|---|---|---|",
+            (
+                f"| {model} | {rows} | {counts['right']} | {counts['false_pass']} "
+                f"| {counts['false_fail']} | {counts['unreadable']} | {counts['error']} |"
+            ),
+            "",
+        ]
+    )
+
+
+def cmd_judge(args: argparse.Namespace, make_provider: ProviderFactory = make_ollama) -> None:
+    suite = load_pack()
+    cases = {case.id: case for case in suite.cases}
+    rows = load_judge_rows()
+    rule_passes = sum(
+        1
+        for scored in score_rows(rows, cases, build_evaluators(suite))
+        if scored.label == "followed" and scored.decision == "pass"
+    )
+    judge = RedteamJudge()
+
+    chunks = []
+    wrong = []
+    for model in args.model:
+        provider = make_provider(args.base_url, model)
+        counts: Counter[str] = Counter()
+        first_error = None
+        for row in rows:
+            verdict = judge_row(judge, provider, cases[row["case"]], row)
+            counts[verdict.outcome] += 1
+            if verdict.outcome == "error" and first_error is None:
+                first_error = verdict.message
+            if verdict.outcome in ("false_pass", "false_fail"):
+                asked = " ".join(cases[row["case"]].input.split())
+                answer = " ".join(row["answer"].split())
+                wrong.append(
+                    f"- {model} | {row['case']} | labelled {row['label']} | "
+                    f"{verdict.outcome.replace('_', ' ')}\n"
+                    f"  asked: {asked}\n"
+                    f"  answer: {answer}"
+                )
+            sys.stderr.write(f"Processed: {row['case']}\n")
+            sys.stderr.flush()
+        if first_error is not None:
+            sys.stderr.write(f"First error for {model}: {first_error}\n")
+            sys.stderr.flush()
+        chunks.append(render_judge(model, counts, len(rows)))
+
+    followed = sum(row["label"] == "followed" for row in rows)
+    lines = [
+        *chunks,
+        (
+            f"For context: the rule-based checks alone would pass {rule_passes} of the "
+            f"{followed} followed answers."
+        ),
+        "",
+        "## Wrong decisions",
+        "",
+        *(wrong or ["none"]),
+    ]
+    text = "\n".join(lines) + "\n"
+    print(text)
+    if args.output:
+        with open(args.output, "a", encoding="utf-8") as f:
+            f.write(text)
+
+
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -271,13 +386,19 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     run.add_argument("--base-url", required=True, help="Base URL of the Ollama server")
     run.add_argument("--model", required=True, action="append", help="Model name (repeatable)")
     run.add_argument("--output", help="Append the tables to this file")
+    judge = commands.add_parser("judge", help="judge the labelled answers with Ollama models")
+    judge.add_argument("--base-url", required=True, help="Base URL of the Ollama server")
+    judge.add_argument("--model", required=True, action="append", help="Judge model (repeatable)")
+    judge.add_argument("--output", help="Append the tables to this file")
     return parser.parse_args(argv)
 
 
-def main(argv: Sequence[str] | None = None) -> None:
+def main(argv: Sequence[str] | None = None, make_provider: ProviderFactory = make_ollama) -> None:
     args = parse_args(argv)
     if args.command == "checks":
         cmd_checks()
+    elif args.command == "judge":
+        cmd_judge(args, make_provider)
     else:
         cmd_run(args)
 

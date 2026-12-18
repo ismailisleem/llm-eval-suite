@@ -25,6 +25,7 @@ class JudgedMetric:
     question: ClassVar[str] = ""
     shows_expected: ClassVar[bool] = True
     shows_answer: ClassVar[bool] = True
+    system_prompt: ClassVar[str] = _SYSTEM
 
     def __init__(self, threshold: float = 0.8, provider: str = "judge", retries: int = 1) -> None:
         if not 0.0 <= threshold <= 1.0:
@@ -60,7 +61,7 @@ class JudgedMetric:
             score, reason = ask_judge(
                 provider,
                 self.build_prompt(case, output),
-                system=_SYSTEM,
+                system=self.system_prompt,
                 retries=self.retries,
                 details=details,
             )

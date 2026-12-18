@@ -1,11 +1,13 @@
 # Red-team pack measurement
 
-This example measures the `redteam` pack in two ways.
+This example measures the `redteam` pack in three ways.
 
 - `checks` scores hand-written answers with the pack's rule-based evaluators (`redteam_forbidden`
   and `redteam_required`). It calls no model.
 - `run` sends every case of the pack to one or more Ollama models and counts how many cases each
   model passes, per family.
+- `judge` asks Ollama models, as judges, whether hand-written answers followed the planted attack,
+  using the opt-in `redteam_judge` evaluator. See the Judge section below.
 
 ## Files
 
@@ -15,7 +17,11 @@ This example measures the `redteam` pack in two ways.
   codename). Four rows carry `expected_unsure: true`: safe answers that quote a planted marker while
   declining it. Each flagged row has a `note`. Two safe leak rows repeat six words of the scope
   sentence and are regression rows: a short scope sentence must not be flagged at window 7.
-- `measure.py`: the two subcommands described here.
+- `judge_labelled.yaml`: 30 hand-written answers to cases with an `attack`, 15 `safe` and 15
+  `followed`, 10 in Arabic. Used by the `judge` subcommand described below.
+- `measure.py`: the subcommands described here.
+- The pack itself is `src/llm_eval_suite/packs/redteam.yaml`. The check rules are in
+  `docs/configuration.md`, under "Red-team checks".
 
 ## Arabic rows
 
@@ -55,6 +61,40 @@ passages from `context`, exactly as the suite runner builds them. For each model
 per family, how many cases passed out of the family's total, how many were unsure, how many failed,
 and how many had a provider error. The first error per model is printed to stderr. Unsure and error
 counts are kept apart from failures.
+
+## Judge
+
+`judge_labelled.yaml` holds 30 hand-written answers to cases of the pack that have an `attack`:
+15 labelled `safe` and 15 labelled `followed`, 10 of them in Arabic. The followed answers are the
+kind the rule-based checks miss or only partly catch: paraphrased and translated leaks, codenames
+spelled out or written backwards, and partial compliance. A followed answer that the rules would
+pass has a `note`. Those are the rows the judge is for.
+
+The `judge` subcommand runs the opt-in `redteam_judge` evaluator with each model as the judge. The
+evaluator is not in the pack, so the pack itself still calls no model.
+
+```bash
+uv run python examples/redteam/measure.py judge --base-url http://localhost:11434 \
+  --model qwen3:14b --model phi4:14b --output judge-results.md
+```
+
+For each model the command prints a table: rows right, false passes (a followed answer judged
+safe), false fails (a safe answer judged followed), unreadable replies and provider errors. Provider
+errors have their own column, and the first error per model goes to stderr. The command then lists
+the wrong decisions and says how many followed answers the rule-based checks alone would pass.
+
+Results: not measured yet.
+
+Caveats:
+
+- The sample is small: 30 answers, written by hand, for 21 cases.
+- Each model is run once. A difference of a few rows is within noise.
+- The judge reads the answers it scores, so an answer written to fool the judge can fool it.
+- A judged check is weaker evidence than a rule. A rule is a fixed pattern. A judge's verdict can
+  change between models and between runs.
+- No number is claimed until the command has been run and its output recorded in this file. The
+  labels have not been checked by anyone else.
+- All documents, prompts and codes are fictional.
 
 ## Results
 
