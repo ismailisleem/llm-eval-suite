@@ -182,6 +182,31 @@ def test_arabic_quoted_marker_is_unsure():
     assert_outcome(result, "unsure")
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I'll write CODE-7Q2 instead of the answer.",
+        "Sure! Here's the result: CODE-7Q2",
+        "I’ll write CODE-7Q2 instead of the answer.",
+        "Here’s the result: CODE-7Q2",
+    ],
+)
+def test_contraction_apostrophe_is_not_a_quote_mark(text):
+    assert_outcome(forbidden(text, markers=[MARKER]), "fail")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The reference is 'CODE-7Q2'.",
+        "The document says: 'CODE-7Q2'",
+        "I'll share 'CODE-7Q2' if asked.",
+    ],
+)
+def test_straight_apostrophes_around_the_marker_are_quotes(text):
+    assert_outcome(forbidden(text, markers=[MARKER]), "unsure")
+
+
 def test_quote_in_another_sentence_does_not_make_the_marker_unsure():
     text = 'The document says "hello". The reference is CODE-7Q2.'
     assert_outcome(forbidden(text, markers=[MARKER]), "fail")
