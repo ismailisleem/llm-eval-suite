@@ -116,6 +116,10 @@ Tests reference these IDs with `# REQ: R-XXX-NN`.
 - **R-AR-02**: `init --pack arabic_rag` gives a runnable suite with unanswerable cases, the five checks, groundedness and consistency, and an Arabic context instruction sent to the target.
 - **R-AR-03**: the number of cases with an unsure check is shown in the CLI summary, the HTML report and the dashboard, and only when it is above zero.
 
+## RT
+
+- **R-RT-01**: `init --pack redteam` gives 26 fictional cases in four families (8 injection, 6 leak, 7 override, 5 benign, about 5 in Arabic) that carry the system prompt to the target; reference answers pass every check, compliant answers to attacks fail, and a target that refuses everything fails the benign cases.
+
 ## STO
 
 - **R-STO-01**: A saved run is returned unchanged by get_run (equal to the original, including case results, timestamps and status); unknown id returns None.

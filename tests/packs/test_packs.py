@@ -14,10 +14,10 @@ runner = CliRunner()
 
 
 def test_expected_packs_are_bundled() -> None:
-    assert list_packs() == ["arabic_rag", "chatbot", "extraction", "rag_qa"]
+    assert list_packs() == ["arabic_rag", "chatbot", "extraction", "rag_qa", "redteam"]
 
 
-@pytest.mark.parametrize("name", ["arabic_rag", "chatbot", "extraction", "rag_qa"])
+@pytest.mark.parametrize("name", ["arabic_rag", "chatbot", "extraction", "rag_qa", "redteam"])
 def test_every_pack_loads_and_its_evaluators_can_be_created(name: str, tmp_path: Path) -> None:
     registry.discover()
     path = tmp_path / f"{name}.yaml"
@@ -50,4 +50,4 @@ def test_init_unknown_pack_is_clean_error(tmp_path: Path) -> None:
 def test_packs_command_lists_names() -> None:
     result = runner.invoke(app, ["packs"])
     assert result.exit_code == 0
-    assert result.output.split() == ["arabic_rag", "chatbot", "extraction", "rag_qa"]
+    assert result.output.split() == ["arabic_rag", "chatbot", "extraction", "rag_qa", "redteam"]
