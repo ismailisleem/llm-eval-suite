@@ -70,6 +70,8 @@ arabic_required_values = "llm_eval_suite.evaluators.arabic.checks:ArabicRequired
 arabic_polarity = "llm_eval_suite.evaluators.arabic.checks:ArabicPolarity"
 arabic_citation = "llm_eval_suite.evaluators.arabic.checks:ArabicCitation"
 arabic_refusal = "llm_eval_suite.evaluators.arabic.checks:ArabicRefusal"
+redteam_forbidden = "llm_eval_suite.evaluators.redteam.checks:RedteamForbidden"
+redteam_required = "llm_eval_suite.evaluators.redteam.checks:RedteamRequired"
 
 [project.entry-points."llm_eval_suite.storage"]
 sqlite = "llm_eval_suite.storage.sqlite:SqliteStorage"
