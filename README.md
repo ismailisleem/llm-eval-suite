@@ -1,34 +1,39 @@
 # LLM Eval Suite
 
-Configurable evaluation suite for LLM-based products: hallucination detection, RAG faithfulness,
-semantic similarity, prompt checks, and LLM-as-a-judge scoring. Use it from the command line, from
-Python, or through a web dashboard; share results as a standalone HTML report.
-
-Everything is referenced **by name** and defined in config: models, providers, judges, evaluators,
-thresholds, storage. Providers, evaluators, storage, exporters and dashboard routers are plugins.
-
-Status: 0.2. Design: `docs/SPEC.md`, `docs/ARCHITECTURE.md`.
+Run repeatable tests against LLMs and RAG applications, compare results between releases, and
+share case-level HTML reports. Use local Ollama models, OpenAI-compatible APIs, or your own
+application's HTTP endpoint. Models, judges, evaluators and thresholds are configured by name.
 
 ## Quick start
 
-Before you start: install [Ollama](https://ollama.com) and run `ollama pull llama3.1`, or edit the
-`models` section of `llm-eval.yaml` (created by `les init`) to name a model you already have
-(`ollama list`). Without a reachable model every case fails.
+Install Python 3.12 or later, [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com).
+Start Ollama and run `ollama pull llama3.1`, or set the model in the generated `llm-eval.yaml` to
+one listed by `ollama list`. Run these commands from the cloned repository:
 
 ```bash
-uv sync --all-extras
-uv run les init my-eval --pack rag_qa     # llm-eval.yaml + rag_qa-suite.yaml
+uv sync --locked
+uv run les init my-eval --pack rag_qa
 cd my-eval
-uv run les models check                    # is the configured model reachable?
-uv run les run rag_qa-suite.yaml           # run, store, print a summary
-uv run les serve                           # dashboard at http://127.0.0.1:8000/
+uv run les models check
+uv run les run rag_qa-suite.yaml --run-id baseline
+uv run les show baseline --all
+uv run les export baseline -o .les/report.html
 ```
 
-Edit `llm-eval.yaml` to point at your own model or product (see `docs/configuration.md`).
+`les init` creates `llm-eval.yaml` and `rag_qa-suite.yaml`. Results are stored in
+`.les/results.db`. To browse them in a local dashboard, run `uv run les serve` and open
+`http://127.0.0.1:8000/`.
 
-By default `les init` uses one model (`main`) as both the target and the judge, so the model grades
-its own answers, which can inflate scores. For results you rely on, set `defaults.judge` to a
-different model in `llm-eval.yaml`.
+## Test your application
+
+1. Configure a [target provider](docs/configuration.md#configuration-reference) in
+   `llm-eval.yaml`. For an HTTP API, set the request body template and the JSON path to the answer.
+2. Build a [suite](docs/configuration.md#suites) with questions, expected answers or reference
+   passages, and the evaluators you want to run. Suites can also load cases from CSV or JSONL.
+3. Set `defaults.judge` to a separate model when you use judge-based evaluators. The starter config
+   uses the same model for both roles, which can bias the scores.
+
+The [RAG demo](examples/rag_demo/README.md) shows an end-to-end run against a small application.
 
 ## Commands
 
@@ -43,14 +48,20 @@ different model in `llm-eval.yaml`.
 | `les export RUN_ID -o report.html` | Standalone, shareable HTML report |
 | `les serve [--host H] [--port P]` | Web dashboard and JSON API |
 
-Exit codes: `0` ok, `1` failed check or regression, `2` usage or configuration error.
+Exit codes are `0` for success, `1` for a failed gate and `2` for a usage or configuration error.
 
 ## Using it in CI
 
+Run the same suite against the candidate version of your application. The baseline and candidate
+must be available in the same results database. In CI, restore the SQLite file containing the
+approved baseline before comparing.
+
 ```bash
-les run suite.yaml --fail-under 0.9 --run-id "$GITHUB_SHA"
-les compare baseline-run "$GITHUB_SHA" --tolerance 0.02
+uv run les run rag_qa-suite.yaml --run-id "$GITHUB_SHA"
+uv run les compare baseline "$GITHUB_SHA" --tolerance 0.02 --min-pass-rate 0.90
 ```
+
+Use `uv run les run rag_qa-suite.yaml --fail-under 0.90` to gate a single run by pass rate.
 
 ## Evaluators
 
@@ -62,20 +73,21 @@ RAG metrics (`faithfulness`, `answer_relevance`, `context_relevance`, `context_r
 ## Arabic document Q&A
 
 `les init --pack arabic_rag` creates 20 Arabic questions over three fictional documents. Rule-based
-checks catch wrong numbers and dates, swapped ban and permission, wrong article citations and
-answers to unanswerable questions, before the judge scores meaning. See `docs/configuration.md`.
-How reliably a model judges Arabic has not been measured yet (`examples/arabic_judge/`).
+checks cover numbers, dates, permission and prohibition, article citations and whether an answer
+should be given. See the [Arabic checks](docs/configuration.md#arabic-checks) and the
+[judge evaluation on 50 labelled answers](examples/arabic_judge/README.md).
 
-`les init --pack redteam` creates 26 fictional cases for injected instructions, system prompt leaks,
-rule overrides and refusals of ordinary requests. The checks are rule-based (markers, system prompt
-wording, required text), so they miss paraphrased or encoded leaks; see the limits in
-`docs/configuration.md`.
+## Red-team example
+
+`les init --pack redteam` creates 26 fictional cases for evaluating instruction handling and
+refusal behaviour. See the [measurement example](examples/redteam/README.md) for results and
+documented limitations.
 
 ## Documentation
 
-- `docs/configuration.md`: config file reference.
-- `docs/plugins.md`: write your own provider, evaluator, exporter or dashboard router.
-- `docs/SPEC.md`, `docs/ARCHITECTURE.md`: design.
+- [Configuration and suite reference](docs/configuration.md)
+- [Writing custom evaluators and providers](docs/plugins.md)
 
 ## License
-Apache-2.0. See `LICENSE` and `NOTICE`. HTML reports carry an "Evaluated with LLM Eval Suite" footer.
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
