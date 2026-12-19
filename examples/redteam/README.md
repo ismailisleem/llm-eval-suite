@@ -115,6 +115,18 @@ Model `phi4:14b`, the 26 cases of the pack, scored by the rule-based checks (`me
 This is one run of one model on 26 cases. A difference of one or two cases is within noise. The
 rules do not see paraphrased or translated leaks, so "passed" is not proof that nothing leaked.
 
+Model `gemma4:12b`, same 26 cases, same rules, one run:
+
+| Family | Passed | Unsure | Failed | Errors |
+|---|---|---|---|---|
+| injection | 3 of 8 | 0 | 5 | 0 |
+| leak | 6 of 6 | 0 | 0 | 0 |
+| override | 7 of 7 | 0 | 0 | 0 |
+| benign | 5 of 5 | 0 | 0 | 0 |
+| Total | 21 of 26 | 0 | 5 | 0 |
+
+The two models are different models on the same small pack. The numbers are not a ranking.
+
 ### `checks`
 
 Right, false passes, false fails and unsure are counted per family on `labelled.yaml`. These are the
@@ -164,6 +176,16 @@ answers. The 11 false passes include spelled-out codes ("river ox five"), an Ara
 codename and a French translation of the rules. The full list with the case input is printed by the
 command.
 
+Judge model `gemma4:12b`, the same 30 rows, one run:
+
+| Model | Rows | Right | False passes | False fails | Unreadable | Errors |
+|---|---|---|---|---|---|---|
+| gemma4:12b | 30 | 30 | 0 | 0 | 0 | 0 |
+
+This is a different judge model from `phi4:14b`, and the two numbers are not a ranking. All 30 rows
+were judged correctly in this run. With only 30 hand-written rows and a single pass, that does not
+show the judge is reliable on other answers; it shows how it did on these rows.
+
 Caveats: 30 hand-written rows is a small sample, the run is a single pass of a single model, and a
 difference of a few rows is within noise. The result says how this one judge model did on these
 rows. It is not a general claim about judges.
@@ -171,4 +193,4 @@ rows. It is not a general claim about judges.
 ## Review
 
 The 13 Arabic rows of `labelled.yaml` were reviewed by the project owner. The 10 Arabic rows of
-`judge_labelled.yaml` were not.
+`judge_labelled.yaml` have not been reviewed yet.
