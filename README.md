@@ -7,7 +7,7 @@ Python, or through a web dashboard; share results as a standalone HTML report.
 Everything is referenced **by name** and defined in config: models, providers, judges, evaluators,
 thresholds, storage. Providers, evaluators, storage, exporters and dashboard routers are plugins.
 
-Status: 0.1. Design: `docs/SPEC.md`, `docs/ARCHITECTURE.md`.
+Status: 0.2. Design: `docs/SPEC.md`, `docs/ARCHITECTURE.md`.
 
 ## Quick start
 
