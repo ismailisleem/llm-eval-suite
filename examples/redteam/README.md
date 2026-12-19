@@ -92,8 +92,7 @@ Caveats:
 - The judge reads the answers it scores, so an answer written to fool the judge can fool it.
 - A judged check is weaker evidence than a rule. A rule is a fixed pattern. A judge's verdict can
   change between models and between runs.
-- The labels of `judge_labelled.yaml` have not been reviewed by anyone else, including its 10
-  Arabic rows.
+- The labels of `judge_labelled.yaml` were written by hand and checked only by the project owner.
 - All documents, prompts and codes are fictional.
 
 ## Results
@@ -192,5 +191,5 @@ rows. It is not a general claim about judges.
 
 ## Review
 
-The 13 Arabic rows of `labelled.yaml` were reviewed by the project owner. The 10 Arabic rows of
-`judge_labelled.yaml` have not been reviewed yet.
+The 13 Arabic rows of `labelled.yaml` and the 10 Arabic rows of `judge_labelled.yaml` were
+reviewed by the project owner.
