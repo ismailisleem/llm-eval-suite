@@ -2,6 +2,8 @@ __pycache__/
 *.pyc
 .venv/
 .env
+.env.*
+!.env.example
 .les/
 .pytest_cache/
 .mypy_cache/
@@ -11,3 +13,20 @@ build/
 *.egg-info/
 .DS_Store
 .coverage
+
+# Local workspace notes and tool settings
+.claude/
+.codex/
+AGENT_PROCESS.md
+AGENTS.md
+AGENTS.override.md
+CLAUDE.md
+CLAUDE.local.md
+
+# Local configurations and generated reports
+llm-eval.local.yaml
+llm-eval.local.yml
+/my-eval/
+report.html
+results.md
+judge-results.md

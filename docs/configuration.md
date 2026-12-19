@@ -9,7 +9,7 @@ the key path.
 ```yaml
 providers:                 # how to talk to something
   local-ollama: { type: ollama, base_url: http://localhost:11434 }
-  my-server:    { type: openai_compat, base_url: https://llm.example.com/v1, api_key: ${MY_KEY} }
+  my-server:    { type: openai_compat, base_url: https://llm.example.com/v1, api_key: "${MY_KEY}" }
   product-api:  { type: http_endpoint, url: https://app.example.com/chat,
                   body_template: { question: "{prompt}" }, response_path: "$.answer" }
 models:                    # named model = provider + model id
@@ -39,7 +39,7 @@ cases:
   - { id: q1, input: "question", expected: "reference", context: ["retrieved passage"], tags: [x] }
 evaluators:
   - { type: contains }
-  - { type: llm_judge, name: polite, threshold: 0.7, config: { rubric: "Be polite.", judge: strong } }
+  - { type: llm_judge, name: polite, threshold: 0.7, config: { rubric: "Be polite.", judge: main } }
 ```
 
 Set `include_context: true` on a suite to send each case's `context` passages to the target with the

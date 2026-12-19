@@ -3,11 +3,12 @@
 A tiny RAG product (`product.py`: keyword retrieval plus a local Ollama model) evaluated end to end.
 
 ```bash
+uv sync --locked
 cd examples/rag_demo
-PYTHONPATH=. les models check
-PYTHONPATH=. les run suite.yaml --run-id demo1
-PYTHONPATH=. les show demo1 --all
-PYTHONPATH=. les export demo1 -o report.html
+PYTHONPATH=. uv run les models check
+PYTHONPATH=. uv run les run suite.yaml --run-id demo1
+uv run les show demo1 --all
+uv run les export demo1 -o .les/report.html
 ```
 
 Requires Ollama with `qwen2.5-coder:14b` (change the model in `llm-eval.yaml` and `product.py`).
